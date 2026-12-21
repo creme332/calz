@@ -17,7 +17,13 @@ async function callApi(method, path, body) {
     throw apiError(['Could not reach the server. Please try again.']);
   }
   if (response.status === 204) return undefined;
-  const data = await response.json();
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    // The request may still have worked, so do not say that it failed.
+    throw apiError(['Could not read the server response. Reload the page to check the bookings before trying again.']);
+  }
   if (!response.ok) throw apiError(data.errors.map((error) => error.message));
   return data;
 }
