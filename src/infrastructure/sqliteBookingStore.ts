@@ -1,7 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
+import type { BookingStore } from '../application/bookings.ts';
 import type { Booking, BookingRequest, Room } from '../domain/booking.ts';
 
-export class SqliteBookingStore {
+export class SqliteBookingStore implements BookingStore {
   private readonly db: DatabaseSync;
 
   constructor(db: DatabaseSync) {
