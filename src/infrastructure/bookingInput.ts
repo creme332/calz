@@ -48,6 +48,11 @@ export function parseDate(value: unknown): string | undefined {
   return value;
 }
 
+// Number() alone would also accept forms such as 0x1, 1e0 and 1.0.
+export function parseBookingId(value: string): number | undefined {
+  return /^[1-9]\d*$/.test(value) ? Number(value) : undefined;
+}
+
 export function formatTime(minuteOfDay: number): string {
   const hours = Math.floor(minuteOfDay / 60);
   const minutes = minuteOfDay % 60;

@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import express, { type ErrorRequestHandler, type Express } from 'express';
 import { bookRoom, cancelBooking, listBookings, listRooms, type BookingStore } from '../application/bookings.ts';
 import type { Booking } from '../domain/booking.ts';
-import { formatTime, parseBookingRequest, parseDate } from './bookingInput.ts';
+import { formatTime, parseBookingId, parseBookingRequest, parseDate } from './bookingInput.ts';
 
 const PUBLIC_FOLDER = fileURLToPath(new URL('../../public', import.meta.url));
 
@@ -49,7 +49,8 @@ export function createApp(store: BookingStore): Express {
   });
 
   app.delete('/api/bookings/:id', (req, res) => {
-    if (cancelBooking(store, Number(req.params.id))) {
+    const id = parseBookingId(req.params.id);
+    if (id !== undefined && cancelBooking(store, id)) {
       res.status(204).end();
     } else {
       res.status(404).json(errorBody('This booking does not exist or is already cancelled.'));

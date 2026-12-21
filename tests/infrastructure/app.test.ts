@@ -101,6 +101,15 @@ test('returns 404 for an unknown room or booking', async () => {
   assert.equal((await send('DELETE', '/api/bookings/abc')).status, 404);
 });
 
+test('does not cancel a booking when its ID is not a plain number', async () => {
+  const { id } = (await book()).body;
+  for (const badId of [`0x${id}`, `${id}e0`, `${id}.0`, `0${id}`]) {
+    assert.equal((await send('DELETE', `/api/bookings/${badId}`)).status, 404, badId);
+  }
+  const listed = await send('GET', '/api/bookings?date=2027-01-11');
+  assert.equal(listed.body[0].bookings.length, 1);
+});
+
 test('reports every missing field', async () => {
   const { status, body } = await send('POST', '/api/bookings', '{}');
   assert.equal(status, 400);
