@@ -29,6 +29,8 @@ const SCHEMA = `
 // Pass ':memory:' for a temporary database, as the tests do.
 export function openDatabase(path: string): DatabaseSync {
   const db = new DatabaseSync(path);
+  // Wait up to 5 seconds if another process is writing, instead of failing at once.
+  db.exec('PRAGMA busy_timeout = 5000');
   db.exec(SCHEMA);
   return db;
 }
