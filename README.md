@@ -96,3 +96,8 @@ Where I changed its direction:
 - It put the tests next to the source files. I moved them to a separate `tests/` folder.
 
 **How I checked its output:** I read each diff, tested the rule boundaries, and tested the API by hand using `api.rest`.
+
+## References
+
+- [Google Calendar API: events and calendars](https://developers.google.com/workspace/calendar/api/concepts/events-calendars): recurring events
+- [System design video](https://www.youtube.com/watch?v=SXBNxratJQs): storing a series instead of every week
