@@ -56,6 +56,7 @@ Three rooms are added when the app first starts: Room A (4 people), Room B (8) a
 - **One date per booking.** With a single `date` and two times, a booking cannot span two days, which is part of BR3.
 - **Times as minutes since midnight.** Durations and overlaps become integer arithmetic. The API uses `HH:MM` and converts at the edge, in [`bookingInput.ts`](../src/infrastructure/bookingInput.ts).
 - **Cancelling keeps the row.** It sets `cancelled_at` instead of deleting, so there is a record. Cancelled bookings are left out of the daily list and the overlap check, so the slot is free again.
+- **One index on active bookings.** `bookings_by_date_and_room` covers `date`, `room_id` and `start_minute`, so the daily list and the overlap check (BR5) do not read the whole table. `date` comes first because the daily list filters only by date. Cancelled bookings are left out because neither query needs them.
 
 ## Where the rules are enforced
 

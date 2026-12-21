@@ -20,6 +20,11 @@ const SCHEMA = `
     cancelled_at TEXT              -- UTC timestamp, NULL while active
   );
 
+  -- Serves the daily list and the overlap check (BR5).
+  CREATE INDEX IF NOT EXISTS bookings_by_date_and_room
+    ON bookings (date, room_id, start_minute)
+    WHERE cancelled_at IS NULL;
+
   INSERT OR IGNORE INTO rooms (id, name, capacity) VALUES
     (1, 'Room A', 4),
     (2, 'Room B', 8),
