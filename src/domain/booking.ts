@@ -16,6 +16,8 @@ export type BookingRequest = {
   endMinute: number;
 };
 
+export type Booking = BookingRequest & { id: number };
+
 export type RuleViolation = {
   rule: 'BR1' | 'BR2' | 'BR3' | 'BR4' | 'BR5';
   message: string;
