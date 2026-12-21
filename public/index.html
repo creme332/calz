@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Meeting Room Booker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <h1>Meeting Room Booker</h1>
+
+    <section>
+      <h2>Book a room</h2>
+      <form id="booking-form">
+        <label>Room <select name="roomId" required></select></label>
+        <label>Title <input name="title" required></label>
+        <label>Organiser name <input name="organiserName" required></label>
+        <label>Number of attendees <input name="attendees" type="number" min="1" required></label>
+        <label>Date <input name="date" type="date" required></label>
+        <label>Start time <input name="startTime" type="time" required></label>
+        <label>End time <input name="endTime" type="time" required></label>
+        <button>Book</button>
+      </form>
+      <div id="form-message" role="status"></div>
+    </section>
+
+    <section>
+      <h2>Bookings</h2>
+      <label>Date <input id="list-date" type="date"></label>
+      <div id="list-message" role="status"></div>
+      <div id="room-list"></div>
+    </section>
+  </body>
+</html>

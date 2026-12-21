@@ -45,6 +45,13 @@ function book(changes: object = {}) {
   return send('POST', '/api/bookings', JSON.stringify({ ...validBooking, ...changes }));
 }
 
+test('serves the page', async () => {
+  const { port } = server.address() as AddressInfo;
+  const response = await fetch(`http://127.0.0.1:${port}/`);
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /Meeting Room Booker/);
+});
+
 test('lists the rooms', async () => {
   const { status, body } = await send('GET', '/api/rooms');
   assert.equal(status, 200);

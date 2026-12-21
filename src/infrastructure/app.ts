@@ -1,10 +1,14 @@
+import { fileURLToPath } from 'node:url';
 import express, { type ErrorRequestHandler, type Express } from 'express';
 import { bookRoom, cancelBooking, listBookings, listRooms, type BookingStore } from '../application/bookings.ts';
 import type { Booking } from '../domain/booking.ts';
 import { formatTime, parseBookingRequest, parseDate } from './bookingInput.ts';
 
+const PUBLIC_FOLDER = fileURLToPath(new URL('../../public', import.meta.url));
+
 export function createApp(store: BookingStore): Express {
   const app = express();
+  app.use(express.static(PUBLIC_FOLDER));
   app.use(express.json());
 
   app.get('/api/rooms', (_req, res) => {
