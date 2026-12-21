@@ -1,0 +1,113 @@
+# Manual API requests, for the VS Code "REST Client" extension.
+# Start the app with `npm start`, then click "Send Request" above a request.
+# These requests write to the real calz.db. Run them from top to bottom.
+
+@baseUrl = http://localhost:3000
+@date = 2027-01-11
+
+### List the rooms: 200
+GET {{baseUrl}}/api/rooms
+
+### Book Room A, 10:00 to 11:00: 201
+# @name book
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+  "roomId": 1,
+  "title": "Planning",
+  "organiserName": "Sam",
+  "attendees": 2,
+  "date": "{{date}}",
+  "startTime": "10:00",
+  "endTime": "11:00"
+}
+
+### List the bookings for the date: 200
+GET {{baseUrl}}/api/bookings?date={{date}}
+
+### Overlaps the first booking (BR5): 409
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+  "roomId": 1,
+  "title": "Overlap",
+  "organiserName": "Sam",
+  "attendees": 2,
+  "date": "{{date}}",
+  "startTime": "10:30",
+  "endTime": "10:45"
+}
+
+### End time before start time (BR1): 422
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+  "roomId": 1,
+  "title": "Backwards",
+  "organiserName": "Sam",
+  "attendees": 2,
+  "date": "{{date}}",
+  "startTime": "15:00",
+  "endTime": "14:00"
+}
+
+### Too long, too early and too many people (BR2, BR3, BR4): 422
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+  "roomId": 1,
+  "title": "Three broken rules",
+  "organiserName": "Sam",
+  "attendees": 5,
+  "date": "{{date}}",
+  "startTime": "07:00",
+  "endTime": "12:00"
+}
+
+### Unknown room: 404
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+  "roomId": 999,
+  "title": "Nowhere",
+  "organiserName": "Sam",
+  "attendees": 2,
+  "date": "{{date}}",
+  "startTime": "14:00",
+  "endTime": "15:00"
+}
+
+### Title without a letter or number: 400
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+  "roomId": 1,
+  "title": "---",
+  "organiserName": "Sam",
+  "attendees": 2,
+  "date": "{{date}}",
+  "startTime": "14:00",
+  "endTime": "15:00"
+}
+
+### Every field missing: 400
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{}
+
+### List a date that does not exist (30 February): 400
+GET {{baseUrl}}/api/bookings?date=2027-02-30
+
+### Cancel the booking made above: 204, then 404 if sent again
+# Send the "Book Room A" request first: this uses the ID it returned.
+DELETE {{baseUrl}}/api/bookings/{{book.response.body.id}}
+
+### Malformed booking ID: 404
+DELETE {{baseUrl}}/api/bookings/0x1
