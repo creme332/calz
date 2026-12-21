@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkBookingRules, type BookingRequest, type Room } from './booking.ts';
+import { checkBookingRules, type BookingRequest, type Room } from '../../src/domain/booking.ts';
 
 const room: Room = { id: 1, name: 'Room A', capacity: 4 };
 
