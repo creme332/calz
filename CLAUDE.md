@@ -45,4 +45,9 @@ The server enforces every rule. Any check in the frontend is only a convenience.
 
 ## Commands
 
-To be filled in once the project is set up: install, run, test.
+Requires Node 22.13 or later within version 22.
+
+- Install: `npm install`
+- Run: `npm start`
+- Test: `npm test`
+- Type-check: `npm run typecheck` (Node strips types without checking them)
