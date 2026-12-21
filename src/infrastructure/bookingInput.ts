@@ -3,6 +3,9 @@ import type { BookingRequest } from '../domain/booking.ts';
 // Checks that input is well formed and converts it for the domain.
 // Booking rules (BR1 to BR5) do not belong here.
 
+// The form in public/index.html uses the same limit.
+const MAX_TEXT_LENGTH = 100;
+
 export type ParsedBooking = { ok: true; request: BookingRequest } | { ok: false; messages: string[] };
 
 export function parseBookingRequest(body: unknown): ParsedBooking {
@@ -19,13 +22,16 @@ export function parseBookingRequest(body: unknown): ParsedBooking {
   const messages: string[] = [];
   if (roomId === undefined) messages.push('Choose a room.');
   if (title === undefined) messages.push('Enter a title.');
+  else messages.push(...checkText('title', title));
   if (organiserName === undefined) messages.push('Enter the organiser name.');
+  else messages.push(...checkText('organiser name', organiserName));
   if (attendees === undefined) messages.push('The number of attendees must be a whole number of at least 1.');
   if (date === undefined) messages.push('Enter a valid date (YYYY-MM-DD).');
   if (startMinute === undefined) messages.push('Enter a valid start time (HH:MM).');
   if (endMinute === undefined) messages.push('Enter a valid end time (HH:MM).');
 
   if (
+    messages.length > 0 ||
     roomId === undefined ||
     title === undefined ||
     organiserName === undefined ||
@@ -68,6 +74,13 @@ function parseTime(value: unknown): number | undefined {
 function parseText(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   return value.trim() || undefined;
+}
+
+function checkText(fieldName: string, text: string): string[] {
+  if (text.length > MAX_TEXT_LENGTH) return [`The ${fieldName} must be ${MAX_TEXT_LENGTH} characters or fewer.`];
+  // \p{L} and \p{N} match letters and numbers in any alphabet. This also rejects text that is only invisible characters.
+  if (!/[\p{L}\p{N}]/u.test(text)) return [`The ${fieldName} must contain a letter or number.`];
+  return [];
 }
 
 function parsePositiveInteger(value: unknown): number | undefined {

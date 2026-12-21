@@ -136,6 +136,35 @@ for (const input of badInputs) {
   });
 }
 
+for (const [field, label] of [['title', 'title'], ['organiserName', 'organiser name']]) {
+  test(`${field}: allows exactly 100 characters`, async () => {
+    assert.equal((await book({ [field]: 'a'.repeat(100) })).status, 201);
+  });
+
+  test(`${field}: rejects 101 characters`, async () => {
+    const { status, body } = await book({ [field]: 'a'.repeat(101) });
+    assert.equal(status, 400);
+    assert.deepEqual(body.errors, [{ message: `The ${label} must be 100 characters or fewer.` }]);
+  });
+
+  test(`${field}: rejects text without a letter or number`, async () => {
+    // \u200B is a zero-width space, which trim() does not remove.
+    for (const text of ['---', '\u200B']) {
+      const { status, body } = await book({ [field]: text });
+      assert.equal(status, 400);
+      assert.deepEqual(body.errors, [{ message: `The ${label} must contain a letter or number.` }]);
+    }
+  });
+
+  test(`${field}: allows letters and numbers from any alphabet`, async () => {
+    for (const [index, text] of ['会議', 'Zoë', "O'Brien", '4'].entries()) {
+      const { status, body } = await book({ [field]: text, date: `2027-02-0${index + 1}` });
+      assert.equal(status, 201, text);
+      assert.equal(body[field], text);
+    }
+  });
+}
+
 test('returns 400 for a missing or invalid list date', async () => {
   assert.equal((await send('GET', '/api/bookings')).status, 400);
   assert.equal((await send('GET', '/api/bookings?date=2027-13-01')).status, 400);
